@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Weekly Endocrine Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Theme design tokens for the chalkboard quiz experience */
+  :root {
+    --board: #1f3a2e;
+    --board-dark: #16281f;
+    --chalk: #f3efe3;
+    --chalk-dim: #cfc9b8;
+    --gold: #e8b93e;
+    --rose: #c1666b;
+    --wood: #7a5c3e;
+    --wood-light: #a9835a;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #2a4a3a 0%, var(--board) 55%, var(--board-dark) 100%);
+    color: var(--chalk);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 28px 14px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .chalk-texture {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+  }
+
+  .board-header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .board-header .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .board-header h1 {
+    font-family: 'Kalam', cursive;
+    font-size: 38px;
+    margin: 6px 0 0;
+    font-weight: 700;
+    color: var(--chalk);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.2);
+  }
+
+  .board-header .underline {
+    width: 120px;
+    height: 3px;
+    margin: 10px auto 0;
+    background: var(--gold);
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  .rules-card {
+    background: rgba(232,185,62,0.07);
+    border: 1px solid rgba(232,185,62,0.3);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--chalk);
+  }
+
+  .rules-card .rules-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .rules-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+  }
+
+  .rules-card li {
+    margin-bottom: 6px;
+  }
+
+  .index-card {
+    background: var(--chalk);
+    color: #2a2a24;
+    border-radius: 10px;
+    padding: 26px 22px 22px;
+    box-shadow: var(--shadow);
+    position: relative;
+    margin-top: 6px;
+  }
+
+  .pin {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e88, var(--rose) 70%);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  }
+
+  .week-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--wood);
+    margin-bottom: 8px;
+  }
+
+  .image-link {
+    display: inline-block;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--wood);
+    text-decoration: underline;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .question-text {
+    white-space: pre-line;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 17.5px;
+    line-height: 1.55;
+    margin: 0 0 16px;
+    color: #26261f;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a4636;
+    margin: 0 0 5px;
+  }
+
+  .id-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .id-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #d8d2bf;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    background: #fffdf8;
+    color: #26261f;
+  }
+
+  .id-row input:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+  }
+
+  .private-note {
+    font-size: 11.5px;
+    color: #8a8570;
+    margin: -6px 0 14px;
+    line-height: 1.4;
+  }
+
+  .choice-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    border: 1.5px solid #d8d2bf;
+    background: #fffdf8;
+    color: #26261f;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--wood-light);
+    transform: translateX(2px);
+  }
+
+  .choice-btn.selected {
+    border-color: var(--wood);
+    background: #f3ecd8;
+    font-weight: 600;
+  }
+
+  .choice-btn.abstain {
+    font-style: italic;
+    color: #5c5748;
+  }
+
+  .choice-btn:disabled {
+    cursor: default;
+    opacity: 0.85;
+    transform: none;
+  }
+
+  .choice-btn.correct {
+    border-color: #3f7a4f;
+    background: #e4f2e6;
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--rose);
+    background: #f7e6e7;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: var(--wood);
+    color: var(--chalk);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14.5px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background .15s;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    background: #8c6a48;
+  }
+
+  .submit-btn:disabled {
+    background: #b5ac96;
+    cursor: not-allowed;
+  }
+
+  .result-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: #f3ecd8;
+    border: 1.5px dashed var(--wood-light);
+    font-size: 14px;
+    color: #3a3527;
+  }
+
+  .result-box .points {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--wood);
+  }
+
+  .result-box .explanation-title {
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8a8570;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .result-box .explanation {
+    white-space: pre-line;
+    margin-top: 5px;
+    font-size: 13.5px;
+    color: #5c5748;
+    line-height: 1.55;
+  }
+
+  .log-score-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 9px;
+    background: var(--gold);
+    color: #2a2a24;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .log-score-btn:hover {
+    background: #d9a92e;
+  }
+
+  .log-hint {
+    font-size: 12px;
+    color: #8a8570;
+    margin-top: 8px;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .onboard-title {
+    font-family: 'Kalam', cursive;
+    font-size: 20px;
+    margin: 0 0 4px;
+    color: #26261f;
+  }
+
+  .onboard-sub {
+    font-size: 12.5px;
+    color: #5c5748;
+    margin-bottom: 16px;
+  }
+
+  .continue-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: var(--wood);
+    color: var(--chalk);
+    font-weight: 600;
+    font-size: 14.5px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .continue-btn:disabled {
+    background: #b5ac96;
+    cursor: not-allowed;
+  }
+
+  .dice-btn {
+    background: var(--wood);
+    color: var(--chalk);
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    cursor: pointer;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .dice-hint {
+    font-size: 11.5px;
+    color: #8a8570;
+    margin: 6px 0 14px;
+    line-height: 1.4;
+  }
+
+  .footer-links {
+    text-align: center;
+    margin-top: 14px;
+  }
+
+  .footer-links a {
+    color: var(--chalk-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    opacity: 0.75;
+  }
+
+  .footer-links a:hover {
+    opacity: 1;
+    color: var(--gold);
+  }
+
+  @media (max-width: 420px) {
+    .board-header h1 {
+      font-size: 30px;
+    }
+    .question-text {
+      font-size: 19px;
+    }
+  }
+</style>
+</head>
+<body>
+<!-- Subtle background chalk dot texture -->
+<div class="chalk-texture"></div>
+
+<div class="frame">
+  <!-- Quiz header -->
+  <div class="board-header">
+    <div class="eyebrow">Voluntary &middot; Just for fun</div>
+    <h1>Weekly Endocrine Quiz</h1>
+    <div class="underline"></div>
+  </div>
+
+  <!-- Ground rules card -->
+  <div class="rules-card">
+    <div class="rules-title">How it works</div>
+    <ul>
+      <li>A new question drops every Friday, early morning.</li>
+      <li>Pick a fun nickname to keep it mysterious! Real names only seen by Dr. Torky.</li>
+      <li>Just entering your name and participating earns you 1 point.</li>
+      <li>There's a real prize for the top scorer each month.</li>
+      <li>A grand champion is crowned at the end of the academic year.</li>
+    </ul>
+  </div>
+
+  <!-- Dynamic container for step 1 (onboarding) and step 2 (quiz & results) -->
+  <div id="mainArea"></div>
+</div>
+
+<script>
+(function () {
+  // ---- EDIT THIS BLOCK EACH WEEK ----
+  const QUESTION = {
+    "label": "Week 6",
+    "text": "A 6-month-old baby whose family has just emigrated from Ecuador is brought to your office by the maternal grandmother. Physical examination reveals length at the 5th percentile, weight at the 10th percentile, head circumference at the 25th percentile, a sallow complexion with jaundice, a hoarse cry, dry skin, and a large tongue. The anterior fontanelle measures 3 × 4 cm. You diagnose primary hypothyroidism and start appropriate thyroid hormone replacement therapy.\n\nOf the following, the MOST likely long-term outcome in this baby is:",
+    "imageUrl": "",
+    "choices": [
+      "Adrenal insufficiency",
+      "Microcephaly",
+      "Normal adult height",
+      "Normal intellectual function",
+      "Precocious puberty"
+    ],
+    "correctIndex": 2,
+    "explanation": "The baby described in the vignette has congenital hypothyroidism and has not received early treatment with thyroid hormone. Fortunately, congenital hypothyroidism now is usually diagnosed soon after birth by newborn screening programs in the United States, but this screening may not be available in resource-limited countries.\n\nChildren who have severe hypothyroidism at birth tend to have poorer intellectual outcomes than their siblings, even if therapy is started in the first few days after birth. However, earlier therapy with larger doses of thyroid hormone leads to improved intellectual outcomes, even in the most high-risk athyreotic group of infants. Despite the guarded prognosis for intellectual outcome, with continued and appropriate thyroid hormone therapy, this child should grow normally in height, and adult height should be appropriate for the family.\n\nCongenital hypothyroidism is not associated with adrenal insufficiency, although acquired hypothyroidism because of chronic lymphocytic thyroiditis may be associated with the development of autoimmune adrenal insufficiency (Addison disease).\n\nMicrocephaly is an unusual outcome for children treated appropriately with thyroid hormone. Indeed, brain catch-up growth in the first postnatal year and a somewhat more flattened basal skull can give affected children larger head circumferences, split sutures, and the appearance of macrocephaly with increased intracranial pressure. On the other hand, overtreatment with thyroid hormone can lead to more rapid fusion of the cranial sutures and microcephaly, so treatment must be monitored with careful and frequent laboratory measurements of thyroid-stimulating hormone and thyroid hormone (free thyroxine [T4], or total T4 if free T4 is not available).\n\nThe potential for normal intellectual function in this child is guarded. At the least, the child is likely to have learning disabilities and some cerebellar problems, including clumsiness and decreased fine motor skills.\n\nPrecocious puberty is not an outcome of congenital hypothyroidism unless a child is overtreated with thyroid hormone and develops premature maturation, which is very unusual. Some children who have severe acquired hypothyroidism have manifested signs of sexual precocity that disappear after treatment of the hypothyroidism (Van Wyk-Grumbach syndrome)."
+  };
+
+  // ---- FORM CONFIG (pre-filled Google Form entry IDs) ----
+  const FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSfH_Bnq1rjjwpl49UTNnUdGVsmO8TCwRwVeAfaV4nhapzluiw/viewform";
+  const ENTRY_NICKNAME = "entry.1711201765";
+  const ENTRY_REALNAME = "entry.834647053";
+  const ENTRY_WEEK = "entry.1590687467";
+  const ENTRY_POINTS = "entry.955039684";
+
+  // Optional public leaderboard link if configured
+  const LEADERBOARD_URL = "";
+  // ------------------------------------
+
+  const ABSTAIN = "abstain";
+  let selectedChoice = null;
+  let myNickname = "";
+  let myRealName = "";
+  let lastSuggested = "";
+
+  // Word lists for generating lighthearted, non-repeating nickname suggestions
+  const NICKNAME_ADJ = [
+    "Crouching", "Silly", "Sneaky", "Dancing", "Mysterious", "Cosmic",
+    "Wandering", "Sparkly", "Fearless", "Gentle", "Turbo", "Sleepy",
+    "Majestic", "Ninja", "Rogue", "Glowing", "Cheerful", "Nimble",
+    "Curious", "Zooming"
+  ];
+  const NICKNAME_NOUN = [
+    "Tiger", "Goose", "Whale", "Llama", "Owl", "Panda",
+    "Yeti", "Firefly", "Walrus", "Platypus", "Falcon", "Otter",
+    "Koala", "Penguin", "Badger", "Hedgehog", "Narwhal", "Sloth",
+    "Raccoon", "Flamingo"
+  ];
+
+  /**
+   * Generates a random adjective + noun nickname that differs from the previous suggestion.
+   */
+  function randomNickname() {
+    let candidate = "";
+    let attempts = 0;
+    do {
+      const adj = NICKNAME_ADJ[Math.floor(Math.random() * NICKNAME_ADJ.length)];
+      const noun = NICKNAME_NOUN[Math.floor(Math.random() * NICKNAME_NOUN.length)];
+      candidate = `${adj} ${noun}`;
+      attempts += 1;
+    } while (candidate === lastSuggested && attempts < 25);
+    lastSuggested = candidate;
+    return candidate;
+  }
+
+  /**
+   * Escapes text safely before injecting into HTML strings.
+   */
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  /**
+   * Renders Step 1: Nickname + private real name onboarding card.
+   */
+  function renderOnboarding() {
+    const el = document.getElementById("mainArea");
+    if (!el) return;
+
+    el.innerHTML = `
+      <div class="index-card">
+        <div class="pin"></div>
+        <div class="onboard-title">Let's get you set up</div>
+        <div class="onboard-sub">Takes 10 seconds — then this week's question unlocks.</div>
+
+        <div class="field-label">Choose a nickname</div>
+        <div class="id-row">
+          <input type="text" id="onNickname" placeholder="e.g. Silly Goose" maxlength="24" />
+          <button class="dice-btn" id="diceBtn" type="button" title="Suggest a nickname" aria-label="Suggest a nickname">🎲</button>
+        </div>
+        <div class="dice-hint">Tap the dice for a random suggestion — I won't repeat the last one, but I can't check what other students picked.</div>
+
+        <div class="field-label">Your real name</div>
+        <div class="id-row">
+          <input type="text" id="onRealName" placeholder="e.g. Jane Smith" maxlength="60" />
+        </div>
+        <div class="private-note">Only used so Dr. Torky can track scores — never shown publicly.</div>
+
+        <button class="continue-btn" id="continueBtn" type="button" disabled>Fill in both fields to continue</button>
+      </div>
+    `;
+
+    const nickInput = document.getElementById("onNickname");
+    const nameInput = document.getElementById("onRealName");
+    const continueBtn = document.getElementById("continueBtn");
+    const diceBtn = document.getElementById("diceBtn");
+
+    diceBtn.addEventListener("click", () => {
+      nickInput.value = randomNickname();
+      updateState();
+    });
+
+    function updateState() {
+      const ok = Boolean(nickInput.value.trim() && nameInput.value.trim());
+      continueBtn.disabled = !ok;
+      continueBtn.textContent = ok ? "Continue to the question" : "Fill in both fields to continue";
+    }
+
+    nickInput.addEventListener("input", updateState);
+    nameInput.addEventListener("input", updateState);
+
+    continueBtn.addEventListener("click", () => {
+      const cleanedNick = nickInput.value.trim();
+      const cleanedName = nameInput.value.trim();
+      if (!cleanedNick || !cleanedName) return;
+      myNickname = cleanedNick;
+      myRealName = cleanedName;
+      selectedChoice = null;
+      renderQuestion();
+    });
+  }
+
+  /**
+   * Renders Step 2: Active weekly question, multiple choices + abstain option, and scoring result.
+   */
+  function renderQuestion() {
+    const el = document.getElementById("mainArea");
+    if (!el) return;
+
+    let choicesHtml = "";
+    QUESTION.choices.forEach((choice, idx) => {
+      choicesHtml += `<button class="choice-btn" type="button" data-idx="${idx}">${escapeHtml(choice)}</button>`;
+    });
+    choicesHtml += `<button class="choice-btn abstain" type="button" data-idx="${ABSTAIN}">I don't want to participate — just show me the answer</button>`;
+
+    el.innerHTML = `
+      <div class="index-card">
+        <div class="pin"></div>
+        ${QUESTION.label ? `<div class="week-label">${escapeHtml(QUESTION.label)}</div>` : ""}
+        ${QUESTION.imageUrl ? `<a class="image-link" href="${escapeHtml(QUESTION.imageUrl)}" target="_blank" rel="noopener noreferrer">🖼️ View image for this question ↗</a>` : ""}
+        <p class="question-text">${escapeHtml(QUESTION.text)}</p>
+
+        <div id="choicesArea">${choicesHtml}</div>
+        <button class="submit-btn" id="submitBtn" type="button" disabled>Pick an option</button>
+        <div id="resultArea"></div>
+      </div>
+
+      <div class="footer-links">
+        ${LEADERBOARD_URL ? `<a href="${escapeHtml(LEADERBOARD_URL)}" target="_blank" rel="noopener noreferrer">SEE THIS MONTH'S LEADERS</a>` : ""}
+      </div>
+    `;
+
+    const choicesArea = document.getElementById("choicesArea");
+    const submitBtn = document.getElementById("submitBtn");
+
+    choicesArea.querySelectorAll(".choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        choicesArea.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        const rawIdx = btn.getAttribute("data-idx");
+        selectedChoice = rawIdx === ABSTAIN ? ABSTAIN : parseInt(rawIdx, 10);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit";
+      });
+    });
+
+    submitBtn.addEventListener("click", () => {
+      if (selectedChoice === null) return;
+
+      // Scoring rules: 1 pt for participating/abstaining, +1 pt for attempting, +1 pt if correct
+      let correct = null;
+      let points = 1;
+      if (selectedChoice !== ABSTAIN) {
+        points += 1;
+        correct = (selectedChoice === QUESTION.correctIndex);
+        if (correct) {
+          points += 1;
+        }
+      }
+
+      // Lock choices and highlight right/wrong selections
+      choicesArea.querySelectorAll(".choice-btn").forEach((btn) => {
+        btn.disabled = true;
+        const rawIdx = btn.getAttribute("data-idx");
+        if (rawIdx !== ABSTAIN) {
+          const parsedIdx = parseInt(rawIdx, 10);
+          if (parsedIdx === QUESTION.correctIndex) {
+            btn.classList.add("correct");
+          }
+          if (
+            selectedChoice !== ABSTAIN &&
+            parsedIdx === selectedChoice &&
+            selectedChoice !== QUESTION.correctIndex
+          ) {
+            btn.classList.add("wrong");
+          }
+        }
+      });
+
+      submitBtn.style.display = "none";
+
+      let summary = "";
+      if (selectedChoice === ABSTAIN) {
+        summary = `Thanks for stopping by, <strong>${escapeHtml(myNickname)}</strong>. You earned <span class="points">${points} point</span> just for showing up.`;
+      } else if (correct) {
+        summary = `Nice! <strong>${escapeHtml(myNickname)}</strong>, that's correct. You earned <span class="points">${points} points</span> this week.`;
+      } else {
+        summary = `Good try, <strong>${escapeHtml(myNickname)}</strong>. Not quite — you still earned <span class="points">${points} points</span> for participating.`;
+      }
+
+      // Two leading spaces before points value help spot manual edits in the response sheet
+      const formUrl = `${FORM_BASE}?usp=pp_url`
+        + `&${ENTRY_NICKNAME}=${encodeURIComponent(myNickname)}`
+        + `&${ENTRY_REALNAME}=${encodeURIComponent(myRealName)}`
+        + `&${ENTRY_WEEK}=${encodeURIComponent(QUESTION.label || "")}`
+        + `&${ENTRY_POINTS}=${encodeURIComponent("  " + points)}`;
+
+      const correctAnswerText = QUESTION.choices[QUESTION.correctIndex] || "";
+
+      document.getElementById("resultArea").innerHTML = `
+        <div class="result-box">
+          <div>${summary}</div>
+          <div style="margin-top:8px;">Correct answer: <strong>${escapeHtml(correctAnswerText)}</strong></div>
+          ${QUESTION.explanation ? `<div class="explanation-title">Detailed explanation</div><div class="explanation">${escapeHtml(QUESTION.explanation)}</div>` : ""}
+        </div>
+        <a class="log-score-btn" href="${formUrl}" target="_blank" rel="noopener noreferrer">Log my score to record my points →</a>
+        <div class="log-hint">Opens a Google form pre-filled with your answer — just click Submit to record your answer.</div>
+      `;
+    });
+  }
+
+  // Initialize onboarding view on load
+  try {
+    renderOnboarding();
+  } catch (err) {
+    const el = document.getElementById("mainArea");
+    if (el) {
+      el.innerHTML = `<div class="index-card"><div class="pin"></div><p class="question-text">Unable to load the quiz right now. Please refresh the page.</p></div>`;
+    }
+  }
+})();
+</script>
+</body>
+</html>
